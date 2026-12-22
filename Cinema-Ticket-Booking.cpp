@@ -9,6 +9,7 @@ struct Movie {
     string showTime;
     double ticketPrice;
     char seats[5][8];
+    double seatPrices[5][8];
 };
 
 void addMovie(Movie movies[], int& count) {
@@ -32,6 +33,7 @@ void addMovie(Movie movies[], int& count) {
     for (int i = 0; i < 5; i++) {
         for (int j = 0; j < 8; j++) {
             movies[count].seats[i][j] = 'O';
+            movies[count].seatPrices[i][j] = 0.0;
         }
     }
 
@@ -108,7 +110,23 @@ void bookSeat(Movie movies[], int count) {
     if (movies[index].seats[rows][cols] == 'X') {
         cout << "The seat is already booked!\n";
     } else {
+        double finalPrice = movies[index].ticketPrice;
+
+        if (rows == 0 || rows == 1) {
+            finalPrice = finalPrice * 1.5;
+        }
+
+        int isStudent;
+        cout << "Are you a student? (1 for Yes, 0 for No): ";
+        cin >> isStudent;
+
+        if (isStudent == 1) {
+            finalPrice = finalPrice * 0.5;
+        }
+
         movies[index].seats[rows][cols] = 'X';
+        movies[index].seatPrices[rows][cols] = finalPrice;
+
         cout << "Seat booked successfully!\n";
     }
 }
@@ -142,6 +160,7 @@ void cancelBooking(Movie movies[], int count) {
         cout << "The seat is already available!\n";
     } else if (movies[index].seats[rows][cols] == 'X') {
         movies[index].seats[rows][cols] = 'O';
+        movies[index].seatPrices[rows][cols] = 0.0;
         cout << "The booking was canceled!\n";
     }
 }
@@ -162,7 +181,7 @@ void report(Movie movies[], int count) {
         return;
     }
 
-    int bookedCount = 0;
+    double totalRevenue = 0.0;
 
     for (int i = 0; i < 5; i++) {
         int freeInRow = 0;
@@ -170,13 +189,13 @@ void report(Movie movies[], int count) {
             if (movies[index].seats[i][j] == 'O') {
                 freeInRow++;
             } else if (movies[index].seats[i][j] == 'X') {
-                bookedCount++;
+                totalRevenue += movies[index].seatPrices[i][j];
             }
         }
         cout << "Row " << i << " has " << freeInRow << " free seats\n";
     }
 
-    cout << "Total Revenue: " << bookedCount * movies[index].ticketPrice << endl;
+    cout << "Total Revenue: " << totalRevenue << endl;
 }
 
 void searchMovie(Movie movies[], int count) {
@@ -202,6 +221,34 @@ void searchMovie(Movie movies[], int count) {
     cout << "Movie not found!\n";
 }
 
+void mostBookedMovie(Movie movies[], int count) {
+    if (count == 0) {
+        cout << "No movies available!\n";
+        return;
+    }
+
+    int maxBooked = -1;
+    int bestMovieIndex = 0;
+
+    for (int m = 0; m < count; m++) {
+        int currentBooked = 0;
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 8; j++) {
+                if (movies[m].seats[i][j] == 'X') {
+                    currentBooked++;
+                }
+            }
+        }
+
+        if (currentBooked > maxBooked) {
+            maxBooked = currentBooked;
+            bestMovieIndex = m;
+        }
+    }
+
+    cout << movies[bestMovieIndex].name << endl;
+}
+
 int main() {
     Movie movies[10];
     int count = 0;
@@ -216,6 +263,7 @@ int main() {
         cout << "5. Cancel Booking\n";
         cout << "6. Movie Report & Revenue\n";
         cout << "7. Search Movie by Name\n";
+        cout << "8. Most Booked Movie\n";
         cout << "0. Exit\n";
         cout << "Enter your choice: ";
         cin >> choice;
@@ -241,6 +289,9 @@ int main() {
                 break;
             case 7:
                 searchMovie(movies, count);
+                break;
+            case 8:
+                mostBookedMovie(movies, count);
                 break;
             case 0:
                 cout << "Exiting program...\n";
